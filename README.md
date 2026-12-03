@@ -6,7 +6,7 @@ Simulation and exact Pareto optimization scripts in Python (NumPy, Matplotlib) r
 **R. S. Bangadi Mondjo, Yu. N. Filippovich** (Moscow Polytechnic University).
 
 ## Repository Structure / Структура репозитория
-- `figures1,2,5,8_B.py` — Monte Carlo simulation of sequential & parallel modes, latency CDF, plateau analysis, fiber outage response, and tornado sensitivity.
+- `figures1,2,5,8.py` — Monte Carlo simulation of sequential & parallel modes, latency CDF, plateau analysis, fiber outage response, and tornado sensitivity.
 - `figure3.py` — Decision space $(k, m)$ heatmap and Pareto front.
 - `figure4.py` — Two-axis diversification and common-cause correlation $\rho$ analysis.
 - `figure6.py` — Critical road blockage threshold $q^*(k)$ with bootstrap confidence intervals.
