@@ -11,7 +11,7 @@ Simulation and exact Pareto optimization scripts in Python (NumPy, Matplotlib) r
 - `figure4.py` — Two-axis diversification and common-cause correlation $\rho$ analysis.
 - `figure6.py` — Critical road blockage threshold $q^*(k)$ with bootstrap confidence intervals.
 - `figure7.py` — Exact Pareto front optimization for the 5 Gabonese agricultural nodes: Tchibanga, Mayoumba, Makokou, Mandji, Okondja.
-
+- `verify_tables.py` — Automated numerical verification script that reproduces and prints the exact values of Tables 1–5 and Figures 1, 5, and 7 directly in the terminal.
 ## Requirements / Требования
 - Python 3.9+
 - `numpy`, `matplotlib`
