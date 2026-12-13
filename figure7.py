@@ -110,7 +110,7 @@ def safe_save(fig, out_dir, filename, dpi=200):
         fig.savefig(path, dpi=dpi)
         print(f"  ✓ Сохранено : {path}")
     except Exception as e:
-        print(f"  ✗ Échec savefig : {e}")
+        print(f"  ✗ Échec сохранить рисунок : {e}")
         alt = os.path.join(out_dir, f"alt_{datetime.datetime.now().strftime('%H%M%S')}_{filename}")
         fig.savefig(alt, dpi=dpi)
         print(f"  → Сохранено в : {alt}")
