@@ -6,7 +6,7 @@ import os
 import datetime
 
 # ==========================================
-# 1. MOTEUR DE SIMULATION (ex G1.py)
+# 1. ДВИЖОК СИМУЛЯЦИИ
 # ==========================================
 V_KMH, SLOW = 40.0, 2.0
 P_NOM, BETA, Q_PICK, P_BRK = 0.7, 0.3, 0.95, 0.03
@@ -102,28 +102,28 @@ def safe_save(fig, out_dir, filename, dpi=200):
         with open(test_path, "w") as f: f.write("ok")
         os.remove(test_path)
     except Exception as e:
-        print(f"  ⚠ Écriture impossible dans {out_dir} : {e}")
+        print(f"  ⚠ Запись невозможна в {out_dir} : {e}")
         out_dir = os.path.abspath(".")
         path = os.path.join(out_dir, filename)
         print(f"  → Fallback vers : {path}")
     try:
         fig.savefig(path, dpi=dpi)
-        print(f"  ✓ Sauvegardé : {path}")
+        print(f"  ✓ Сохранено : {path}")
     except Exception as e:
         print(f"  ✗ Échec savefig : {e}")
         alt = os.path.join(out_dir, f"alt_{datetime.datetime.now().strftime('%H%M%S')}_{filename}")
         fig.savefig(alt, dpi=dpi)
-        print(f"  → Sauvegardé sous : {alt}")
+        print(f"  → Сохранено в : {alt}")
     plt.close(fig)
 
 # ==========================================
-# 2. ANALYSE ET GÉNÉRATION DE LA FIGURE
+# 2. АНАЛИЗ И ГЕНЕРАЦИЯ ФИГУРЫ
 # ==========================================
 def main():
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = os.path.abspath(f"figures_{timestamp}")
     os.makedirs(out_dir, exist_ok=True)
-    print(f"Dossier de sortie : {out_dir}\n")
+    print(f"Досье для выписки : {out_dir}\n")
 
     plt.rcParams.update({
         "font.size": 10,
@@ -132,8 +132,7 @@ def main():
         "font.family": "DejaVu Sans"
     })
 
-    # --- 1. Calculs (ex G2.py) ---
-    print("Calcul des fronts exacts pour les 5 villes...")
+    print("Расчет точных фронтов для 5 городов...")
     R = 800
     base = make_base(R)
     res = {}
@@ -142,11 +141,9 @@ def main():
         T = table(base, wb); F, al = exact_front(T)
         res[label] = dict(T={v: [(o[0], o[1], o[2]) for o in T[v]] for v in T}, F=F.tolist())
 
-    # --- 2. FIGURE (ex G4.py) ---
     print("\nGénération de la Fig G...")
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 
-    # Panneau gauche : Ψ en fonction de k pour chaque ville (axe unique)
     for v in VILLAGES:
         d = {tuple(o[0]): o[1] for o in res["axe_unique"]["T"][v]}
         ax[0].plot(range(1, 9), [d[(k, 0)] for k in range(1, 9)], marker="o", ms=3,
@@ -157,7 +154,6 @@ def main():
     ax[0].set_title("Единая ось, сезон дождей");
     ax[0].legend(fontsize=8)
 
-    # Panneau droit : Compromis coût-équité
     for lab, c, name in (("axe_unique", "C0", "Единая ось"), ("deux_axes", "C3", "Две оси (гипотеза)")):
         F = np.array(res[lab]["F"]); o = np.argsort(F[:, 2]); F = F[o]
         best = np.minimum.accumulate(F[:, 1])
@@ -168,14 +164,11 @@ def main():
     ax[1].set_ylim(0, .35);
     ax[1].set_title("Компромисс стоимость–справедливость (точный фронт)");
     ax[1].legend()
-
-    # Titre général (supprimé car vous l'avez dans votre document)
-    # fig.suptitle("Fig. G – ...")
    
     fig.tight_layout()
-    safe_save(fig, out_dir, "fig_G_cinq_villes.png")
+    safe_save(fig, out_dir, "Рис_7_cinq_villes.png")
 
-    print(f"\n✓ Figure G générée dans : {out_dir}")
+    print(f"\n✓ Рисунок 7, созданный в : {out_dir}")
 
 if __name__ == "__main__":
     main()
