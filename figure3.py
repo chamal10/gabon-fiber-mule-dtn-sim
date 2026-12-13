@@ -6,7 +6,7 @@ import os
 import datetime
 
 # ==========================================
-# 1. MOTEUR DE SIMULATION (ex E1.py)
+# 1. ДВИЖОК СИМУЛЯЦИИ
 # ==========================================
 D_KM, V_KMH, SLOW = 120.0, 40.0, 2.0
 T0 = D_KM / V_KMH
@@ -69,28 +69,28 @@ def safe_save(fig, out_dir, filename, dpi=200):
         with open(test_path, "w") as f: f.write("ok")
         os.remove(test_path)
     except Exception as e:
-        print(f"  ⚠ Écriture impossible dans {out_dir} : {e}")
+        print(f"  ⚠ Запись невозможна в {out_dir} : {e}")
         out_dir = os.path.abspath(".")
         path = os.path.join(out_dir, filename)
-        print(f"  → Fallback vers : {path}")
+        print(f"  → Переход на : {path}")
     try:
         fig.savefig(path, dpi=dpi)
-        print(f"  ✓ Sauvegardé : {path}")
+        print(f"  ✓ Сохранено : {path}")
     except Exception as e:
-        print(f"  ✗ Échec savefig : {e}")
+        print(f"  ✗ Ошибка savefig : {e}")
         alt = os.path.join(out_dir, f"alt_{datetime.datetime.now().strftime('%H%M%S')}_{filename}")
         fig.savefig(alt, dpi=dpi)
-        print(f"  → Sauvegardé sous : {alt}")
+        print(f"  → Сохранено в : {alt}")
     plt.close(fig)
 
 # ==========================================
-# 2. ANALYSE ET GÉNÉRATION DE LA FIGURE
+# 2. АНАЛИЗ И ГЕНЕРАЦИЯ ФИГУРЫ
 # ==========================================
 def main():
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = os.path.abspath(f"figures_{timestamp}")
     os.makedirs(out_dir, exist_ok=True)
-    print(f"Dossier de sortie : {out_dir}\n")
+    print(f"Досье для выписки : {out_dir}\n")
 
     plt.rcParams.update({
         "font.size": 10,
@@ -99,18 +99,15 @@ def main():
         "font.family": "DejaVu Sans"
     })
 
-    # --- ANALYSE (ex E2.py) ---
-    print("Calcul de l'espace des décisions (k, m)...")
+    print("Расчет пространства решений (k, m)...")
     R = 1500
     res_pluie = {}
-    # On ne calcule que la saison des pluies pour la Fig E
     world = make_worlds("pluie", R)
     for k in range(1, KMAX + 1):
         for m in range(1, min(k, 6) + 1):
             res_pluie[f"{k},{m}"] = evaluate(world, k, m)
 
-    # --- FIGURE (ex E3.py) ---
-    print("Génération de la Fig E...")
+    print("Генерация Рис 3...")
     K, M = 12, 6
     H = np.full((M, K), np.nan)
     for kk, v in res_pluie.items():
@@ -118,7 +115,6 @@ def main():
 
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 
-    # Panneau gauche : Heatmap
     im = ax[0].imshow(H, origin="lower", cmap="viridis", aspect="auto",
                       extent=[.5, K+.5, .5, M+.5], vmin=.6, vmax=.96)
     ax[0].set_xlabel("Количество транспортных средств в день k")
@@ -126,13 +122,11 @@ def main():
     ax[0].set_title("P(задержка ≤ 24 ч), сезон дождей")
     plt.colorbar(im, ax=ax[0])
    
-    # Annotations sur la heatmap
     for kk, v in res_pluie.items():
         k, m = map(int, kk.split(","))
         if m == 2 and k in (2, 4, 8):
             ax[0].text(k, m, f"{v[0]:.2f}", ha="center", va="center", color="w", fontsize=7)
 
-    # Panneau droit : Pareto
     cs = 0.5
     pts = [(v[0], v[1], int(kk.split(",")[0]) + cs*int(kk.split(",")[1]), kk) for kk, v in res_pluie.items()]
     f = sorted(pareto(pts), key=lambda x: x[2])
@@ -149,14 +143,11 @@ def main():
     ax[1].set_title("Компромисс надежность–стоимость (задержка P95 — 3-я цель)")
     ax[1].legend(loc="lower right", fontsize=8)
     ax[1].grid(alpha=.3)
-
-    # Titre général (supprimé car vous l'avez dans votre document)
-    # fig.suptitle("Fig. E – ...")
    
     fig.tight_layout()
-    safe_save(fig, out_dir, "fig_E_pareto_k_m.png")
+    safe_save(fig, out_dir, "Рис_3_pareto_k_m.png")
 
-    print(f"\n✓ Figure E générée dans : {out_dir}")
+    print(f"\n✓ Рисунок 3, созданный в : {out_dir}")
 
 if __name__ == "__main__":
     main()
