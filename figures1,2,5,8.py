@@ -1,3 +1,4 @@
+%%writefile script1.py
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -18,9 +19,7 @@ Q_PICK, P_BRK = 0.95, 0.03
 P_BLOCK = {0: 0.02, 1: 0.15}
 DAYS, R, NMSG = 40, 1500, 20
 
-# Clés internes (invisibles sur les figures)
 SEASONS = {"saison seche": (0.03, 0.5), "saison des pluies": (0.25, 0.25)}
-# Traduction pour l'affichage
 SEASONS_RU = {"saison seche": "Сухой сезон", "saison des pluies": "Сезон дождей"}
 
 def weather(pdr, prd):
@@ -67,9 +66,7 @@ def stats(l):
     return out
 
 def safe_save(fig, out_dir, filename, dpi=200):
-    """Sauvegarde robuste avec test d'écriture et fallback."""
     path = os.path.join(out_dir, filename)
-    # Test d'écriture
     test_path = os.path.join(out_dir, "_test_write.txt")
     try:
         with open(test_path, "w") as f:
@@ -77,7 +74,6 @@ def safe_save(fig, out_dir, filename, dpi=200):
         os.remove(test_path)
     except Exception as e:
         print(f"  ⚠ Écriture impossible dans {out_dir} : {e}")
-        # Fallback vers le dossier utilisateur
         out_dir = os.path.abspath(".")
         path = os.path.join(out_dir, filename)
         print(f"  → Fallback vers : {path}")
@@ -86,7 +82,6 @@ def safe_save(fig, out_dir, filename, dpi=200):
         print(f"  ✓ Sauvegardé : {path}")
     except Exception as e:
         print(f"  ✗ Échec savefig : {e}")
-        # Dernier recours : nom unique
         alt = os.path.join(out_dir, f"alt_{datetime.datetime.now().strftime('%H%M%S')}_{filename}")
         fig.savefig(alt, dpi=dpi)
         print(f"  → Sauvegardé sous : {alt}")
@@ -96,7 +91,6 @@ def safe_save(fig, out_dir, filename, dpi=200):
 # 2. ANALYSES ET GÉNÉRATION DES FIGURES
 # ==========================================
 def main():
-    # Dossier horodaté : aucun verrou possible
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = os.path.abspath(f"figures_{timestamp}")
     os.makedirs(out_dir, exist_ok=True)
@@ -110,9 +104,9 @@ def main():
     })
 
     # ---------------------------------------------------------
-    # FIG A : CDF de latence
+    # РИС 1 : Функция распределения задержки
     # ---------------------------------------------------------
-    print("Génération Fig A...")
+    print("Génération РИС 1...")
     R = 1000
     cdf = {}
     for season in SEASONS:
@@ -129,12 +123,12 @@ def main():
         a.set_xlabel("Задержка τ (часы)"); a.set_ylim(0, 1.02)
         a.set_title(SEASONS_RU[s])
     ax[0].set_ylabel("P(задержка ≤ τ)"); ax[0].legend(loc="lower right")
-    fig.tight_layout(); safe_save(fig, out_dir, "fig_A_cdf_latence.png")
+    fig.tight_layout(); safe_save(fig, out_dir, "РИС_1_cdf_latence.png")
 
     # ---------------------------------------------------------
-    # FIG B : Plateau en k
+    # РИС 2 : Платформа в форме буквы K
     # ---------------------------------------------------------
-    print("Génération Fig B...")
+    print("Génération РИС 2...")
     R = 500
     ks = list(range(1, 16))
     curves = {}
@@ -155,12 +149,12 @@ def main():
     ax[0].set_ylabel("P(задержка ≤ 24 ч)"); ax[1].set_ylabel("Задержка 95-го процентиля (ч)")
     for a in ax: a.set_xlabel("Количество транспортных средств в день k")
     ax[0].legend(fontsize=8, loc="lower right")
-    fig.tight_layout(); safe_save(fig, out_dir, "fig_B_plateau_k.png")
+    fig.tight_layout(); safe_save(fig, out_dir, "РИС_2_plateau_k.png")
 
     # ---------------------------------------------------------
-    # FIG C : Tornado
+    # РИС 8: Торнадо
     # ---------------------------------------------------------
-    print("Génération Fig C...")
+    print("Поколение РИС 8...")
     R = 600
     def base_run(): return stats(run(5, "saison des pluies", True))[24]
     base = base_run()
@@ -197,12 +191,12 @@ def main():
         ax.text(max(p["P_lo"], p["P_hi"]) + .002, i, f'{p["hi"]}', ha="left", va="center", fontsize=8)
     ax.axvline(base, c="k", lw=1); ax.set_yticks(range(len(t))); ax.set_yticklabels([p["name"] for p in t])
     ax.set_xlabel("P(задержка ≤ 24 ч), k = 5, сезон дождей"); ax.set_xlim(.82, .97)
-    fig.tight_layout(); safe_save(fig, out_dir, "fig_C_tornado.png")
+    fig.tight_layout(); safe_save(fig, out_dir, "РИС_8_tornado.png")
 
     # ---------------------------------------------------------
-    # FIG D : Panne de fibre
+    # Рис 6: Обрыв оптоволокна
     # ---------------------------------------------------------
-    print("Génération Fig D...")
+    print("Поколение Рис 6...")
     R = 1000
     L = {"sec": run(5, "saison seche", True), "pluie": run(5, "saison des pluies", True)}
     durs = np.array([2, 4, 8, 12, 18, 24, 36, 48, 72, 120, 168])
@@ -223,9 +217,9 @@ def main():
     ax[0].legend(fontsize=8, loc="upper left")
     ax[0].text(18, 2.3, "MTTR (сухо)", fontsize=7, rotation=90, ha="right")
     ax[0].text(36, 2.3, "MTTR (дождь)", fontsize=7, rotation=90, ha="right")
-    fig.tight_layout(); safe_save(fig, out_dir, "fig_D_panne_fibre.png")
+    fig.tight_layout(); safe_save(fig, out_dir, "Рис_6_panne_fibre.png")
 
-    print(f"\n✓ Toutes les figures sont dans : {out_dir}")
+    print(f"\n✓ Все цифры получены : {out_dir}")
 
 if __name__ == "__main__":
     main()
