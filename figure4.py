@@ -6,7 +6,7 @@ import os
 import datetime
 
 # ==========================================
-# 1. MOTEUR DE SIMULATION (ex F1.py)
+# 1. ДВИЖОК СИМУЛЯЦИИ
 # ==========================================
 V_KMH, SLOW = 40.0, 2.0
 P_NOM, BETA, Q_PICK, P_BRK = 0.7, 0.3, 0.95, 0.03
@@ -81,22 +81,22 @@ def safe_save(fig, out_dir, filename, dpi=200):
         with open(test_path, "w") as f: f.write("ok")
         os.remove(test_path)
     except Exception as e:
-        print(f"  ⚠ Écriture impossible dans {out_dir} : {e}")
+        print(f"  ⚠ Запись невозможна в {out_dir} : {e}")
         out_dir = os.path.abspath(".")
         path = os.path.join(out_dir, filename)
-        print(f"  → Fallback vers : {path}")
+        print(f"  → Переход на : {path}")
     try:
         fig.savefig(path, dpi=dpi)
-        print(f"  ✓ Sauvegardé : {path}")
+        print(f"  ✓ Сохранено : {path}")
     except Exception as e:
-        print(f"  ✗ Échec savefig : {e}")
+        print(f"  ✗ Ошибка сохранить рисунок : {e}")
         alt = os.path.join(out_dir, f"alt_{datetime.datetime.now().strftime('%H%M%S')}_{filename}")
         fig.savefig(alt, dpi=dpi)
-        print(f"  → Sauvegardé sous : {alt}")
+        print(f"  → Сохранено в : {alt}")
     plt.close(fig)
 
 # ==========================================
-# 2. ANALYSE ET GÉNÉRATION DE LA FIGURE
+# 2. АНАЛИЗ И ГЕНЕРАЦИЯ ФИГУРЫ
 # ==========================================
 def main():
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -111,8 +111,7 @@ def main():
         "font.family": "DejaVu Sans"
     })
 
-    # --- 1. Espace des décisions (ex F2.py) ---
-    print("Calcul de l'espace des décisions (k, m, nB)...")
+    print("Расчет пространства решений (k, m, nB)...")
     R = 1000
     world_pluie = make_worlds("pluie", R)
     tab = {}
@@ -124,8 +123,7 @@ def main():
     sub = [c for c in keys if c.endswith(",0")]; Fs = np.array([[-tab[c][0], tab[c][1], tab[c][2]] for c in sub])
     fr0 = set(sub[i] for i in pareto_idx(Fs))
 
-    # --- 2. Robustesse : corrélation des coupures entre axes (ex F3.py) ---
-    print("Calcul de la robustesse (corrélation ρ)...")
+    print("Расчёт устойчивости (корреляция ρ)...")
     R_rob = 1000
     world_rob = make_worlds("pluie", R_rob)
     rho_res = {}
@@ -137,11 +135,9 @@ def main():
         rho_res[rho] = {c: evaluate(world_rob, *map(int, c.split(",")))[:2] for c in ("4,2,0", "4,2,2", "6,3,3")}
         print(f"  ρ = {rho:.2f}")
 
-    # --- 3. FIGURE (ex F4.py) ---
-    print("\nGénération de la Fig F...")
+    print("\n Поколение Рис 4...")
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 
-    # Panneau gauche : Front de Pareto
     ax[0].scatter([tab[c][2] for c in keys], [tab[c][0] for c in keys],
                   c="lightgray", s=10, label="Пространство решений (344 точки)")
     for s, col, lab in ((fr0, "C0", "Фронт, только ось A (r = 0)"),
@@ -152,7 +148,7 @@ def main():
     ax[0].annotate("(4, 2, 2)", (tab["4,2,2"][2], tab["4,2,2"][0]),
                    xytext=(10, -22), textcoords="offset points", fontsize=8,
                    arrowprops=dict(arrowstyle="-", lw=.5))
-    ax[0].set_ylim(.6, 1.01);
+    ax[0].set_ylim(.6, 1.01); 
     ax[0].set_xlabel("Нормализованная стоимость");
     ax[0].set_ylabel("P(задержка ≤ 24 ч)")
     ax[0].set_title("Сезон дождей");
@@ -169,14 +165,11 @@ def main():
     ax[1].set_ylabel("P(задержка ≤ 24 ч)")
     ax[1].set_title("Устойчивость выигрыша от диверсификации");
     ax[1].legend(fontsize=8)
-
-    # Titre général (supprimé car vous l'avez dans votre document)
-    # fig.suptitle("Fig. F – ...")
    
     fig.tight_layout()
-    safe_save(fig, out_dir, "fig_F_route_r.png")
+    safe_save(fig, out_dir, "Рис_4_route_r.png")
 
-    print(f"\n✓ Figure F générée dans : {out_dir}")
+    print(f"\n✓ Рисунок 4, созданный в : {out_dir}")
 
 if __name__ == "__main__":
     main()
