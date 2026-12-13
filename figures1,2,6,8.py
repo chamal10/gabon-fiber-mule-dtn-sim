@@ -1,4 +1,3 @@
-%%writefile script1.py
 import numpy as np
 import matplotlib
 matplotlib.use("Agg")
@@ -7,7 +6,7 @@ import os
 import datetime
 
 # ==========================================
-# 1. MOTEUR DE SIMULATION
+# 1. ДВИЖОК СИМУЛЯЦИИ
 # ==========================================
 rng = np.random.default_rng(42)
 
@@ -73,22 +72,22 @@ def safe_save(fig, out_dir, filename, dpi=200):
             f.write("ok")
         os.remove(test_path)
     except Exception as e:
-        print(f"  ⚠ Écriture impossible dans {out_dir} : {e}")
+        print(f"  ⚠ Запись невозможна в {out_dir} : {e}")
         out_dir = os.path.abspath(".")
         path = os.path.join(out_dir, filename)
-        print(f"  → Fallback vers : {path}")
+        print(f"  → Переход на : {path}")
     try:
         fig.savefig(path, dpi=dpi)
-        print(f"  ✓ Sauvegardé : {path}")
+        print(f"  ✓ Сохранено : {path}")
     except Exception as e:
-        print(f"  ✗ Échec savefig : {e}")
+        print(f"  ✗ Ошибка сохранить рисунок : {e}")
         alt = os.path.join(out_dir, f"alt_{datetime.datetime.now().strftime('%H%M%S')}_{filename}")
         fig.savefig(alt, dpi=dpi)
-        print(f"  → Sauvegardé sous : {alt}")
+        print(f"  → Сохранено в : {alt}")
     plt.close(fig)
 
 # ==========================================
-# 2. ANALYSES ET GÉNÉRATION DES FIGURES
+# 2. АНАЛИЗ И ГЕНЕРАЦИЯ ФИГУР
 # ==========================================
 def main():
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -106,7 +105,7 @@ def main():
     # ---------------------------------------------------------
     # РИС 1 : Функция распределения задержки
     # ---------------------------------------------------------
-    print("Génération РИС 1...")
+    print("Поколение РИС 1...")
     R = 1000
     cdf = {}
     for season in SEASONS:
@@ -128,7 +127,7 @@ def main():
     # ---------------------------------------------------------
     # РИС 2 : Платформа в форме буквы K
     # ---------------------------------------------------------
-    print("Génération РИС 2...")
+    print("Поколение РИС 2...")
     R = 500
     ks = list(range(1, 16))
     curves = {}
