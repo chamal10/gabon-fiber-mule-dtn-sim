@@ -6,7 +6,7 @@ import os
 import datetime
 
 # ==========================================
-# 1. MOTEUR DE SIMULATION (ex sim2.py)
+# 1. ДВИЖОК СИМУЛЯЦИИ
 # ==========================================
 D_KM, V_KMH, SLOW = 120.0, 40.0, 2.0
 T0 = D_KM / V_KMH
@@ -62,28 +62,28 @@ def safe_save(fig, out_dir, filename, dpi=200):
         with open(test_path, "w") as f: f.write("ok")
         os.remove(test_path)
     except Exception as e:
-        print(f"  ⚠ Écriture impossible dans {out_dir} : {e}")
+        print(f"  ⚠ Запись невозможна в {out_dir} : {e}")
         out_dir = os.path.abspath(".")
         path = os.path.join(out_dir, filename)
-        print(f"  → Fallback vers : {path}")
+        print(f"  → Переход на : {path}")
     try:
         fig.savefig(path, dpi=dpi)
-        print(f"  ✓ Sauvegardé : {path}")
+        print(f"  ✓ Сохранено : {path}")
     except Exception as e:
-        print(f"  ✗ Échec savefig : {e}")
+        print(f"  ✗ Ошибка сохранить рисунок : {e}")
         alt = os.path.join(out_dir, f"alt_{datetime.datetime.now().strftime('%H%M%S')}_{filename}")
         fig.savefig(alt, dpi=dpi)
-        print(f"  → Sauvegardé sous : {alt}")
+        print(f"  → Сохранено в : {alt}")
     plt.close(fig)
 
 # ==========================================
-# 2. ANALYSE ET GÉNÉRATION DE LA FIGURE
+# 2. АНАЛИЗ И ГЕНЕРАЦИЯ ФИГУРЫ
 # ==========================================
 def main():
     timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     out_dir = os.path.abspath(f"figures_{timestamp}")
     os.makedirs(out_dir, exist_ok=True)
-    print(f"Dossier de sortie : {out_dir}\n")
+    print(f"Досье для выписки : {out_dir}\n")
 
     plt.rcParams.update({
         "font.size": 10,
@@ -92,8 +92,7 @@ def main():
         "font.family": "DejaVu Sans"
     })
 
-    # --- 1. CALCULS (ex H1.py) ---
-    print("Calcul des courbes de seuil...")
+    print("Расчет пороговых кривых...")
     rng = np.random.default_rng(7); R = 1500
     pdr, prd = SEASONS["pluie"]
     W = np.zeros((R, DAYS), int); W[:, 0] = rng.random(R) < pdr/(pdr+prd)
@@ -128,11 +127,9 @@ def main():
                                        lo=float(np.nanpercentile(bs, 2.5)) if np.isfinite(bs).any() else None,
                                        hi=float(np.nanpercentile(bs, 97.5)) if np.isfinite(bs).any() else None)
 
-    # --- 2. FIGURE (ex H2.py) ---
-    print("Génération de la Fig H...")
+    print("Генерация Рис 5...")
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.2))
 
-    # Panneau gauche
     for k in ks:
         ax[0].plot(qs, P[k].mean(axis=1), label=f"k = {k}")
     for lv, st in ((0.90, "--"), (0.95, ":")):
@@ -155,14 +152,11 @@ def main():
     ax[1].set_ylabel("Критический порог q*"); ax[1].set_ylim(0, .35)
     ax[1].set_title("Максимально допустимая частота перекрытий");
     ax[1].legend(fontsize=8)
-
-    # Titre général (supprimé car vous l'avez dans votre document)
-    # fig.suptitle("Fig. H – ...")
    
     fig.tight_layout()
-    safe_save(fig, out_dir, "fig_H_seuil_critique.png")
+    safe_save(fig, out_dir, "Рис_5_seuil_critique.png")
 
-    print(f"\n✓ Figure H générée dans : {out_dir}")
+    print(f"\n✓ Рисунок 5, созданный в : {out_dir}")
 
 if __name__ == "__main__":
     main()
